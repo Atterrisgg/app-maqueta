@@ -1,0 +1,3328 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fortaleza - App inmobiliaria premium</title>
+    <style>
+        @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap");
+
+        /* tokens */
+        :root {
+            --paper: #fbf6ee;
+            --paper-2: #fffaf3;
+            --ink: #0e3027;
+            --deep: #0b3028;
+            --deep-2: #123b32;
+            --muted: #68756f;
+            --gold: #b9893f;
+            --gold-2: #d3aa63;
+            --line: #e8dece;
+            --white-glass: rgba(255,255,255,.78);
+            --shadow: 0 14px 34px rgba(29,23,13,.12);
+            --soft-shadow: 0 8px 22px rgba(29,23,13,.08);
+            --cream: var(--paper);
+            --cream-2: var(--paper-2);
+            --green: var(--ink);
+            --green-dark: var(--deep);
+            --gold-light: var(--gold-2);
+            --white: #FFFFFF;
+            --danger: #D75C54;
+            --shadow-sm: var(--soft-shadow);
+            --shadow-md: var(--shadow);
+            --shadow-green: 0 18px 38px rgba(8, 38, 31, 0.22);
+            --radius-sm: 12px;
+            --radius-md: 18px;
+            --radius-lg: 24px;
+            --nav-height: 96px;
+            --player-height: 70px;
+        }
+
+        /* base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html {
+            background: #151c1a;
+        }
+
+        body {
+            min-height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background:
+                radial-gradient(circle at 50% 18%, rgba(255,255,255,0.08), transparent 34%),
+                #151c1a;
+            color: var(--ink);
+            font-family: Inter, system-ui, sans-serif;
+        }
+
+        button,
+        input,
+        textarea {
+            font: inherit;
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+        }
+
+        input,
+        textarea {
+            border: 0;
+            outline: 0;
+            background: transparent;
+            color: var(--ink);
+            width: 100%;
+            min-width: 0;
+        }
+
+        img {
+            display: block;
+            width: 100%;
+        }
+
+        h1,
+        h2,
+        h3 {
+            color: var(--green);
+            font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+            letter-spacing: 0;
+        }
+
+        p {
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+
+        /* layout */
+        .phone {
+            width: min(430px, calc(100vw - 22px), calc(96vh * 430 / 932));
+            aspect-ratio: 430 / 932;
+            padding: 10px;
+            border-radius: 50px;
+            background: #050505;
+            position: relative;
+            box-shadow:
+                inset 0 0 0 2px rgba(255,255,255,0.22),
+                0 28px 70px rgba(0,0,0,0.62);
+        }
+
+        .phone::before {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border-radius: 47px;
+            border: 2px solid rgba(255,255,255,0.38);
+            pointer-events: none;
+        }
+
+        .phone-screen {
+            height: 100%;
+            border-radius: 40px;
+            background:
+                radial-gradient(circle at 24% 8%, rgba(255,255,255,0.85), transparent 26%),
+                linear-gradient(180deg, #fffaf4 0%, var(--paper) 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notch {
+            position: absolute;
+            z-index: 30;
+            top: 12px;
+            left: 50%;
+            width: 86px;
+            height: 24px;
+            transform: translateX(-50%);
+            border-radius: 999px;
+            background: #000;
+            box-shadow:
+                inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+                0 2px 7px rgba(0, 0, 0, 0.24);
+        }
+
+        .notch::after {
+            content: "";
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            width: 12px;
+            height: 12px;
+            transform: translateY(-50%);
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 58% 42%, rgba(52, 126, 255, 0.78) 0 2px, transparent 3px),
+                radial-gradient(circle at 44% 55%, rgba(30, 63, 150, 0.82) 0 5px, #030711 6px 100%);
+            box-shadow: inset 0 0 0 2px rgba(20, 20, 24, 0.9);
+        }
+
+        .status {
+            height: 58px;
+            padding: 0 22px 0 31px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+            font-size: 14px;
+            color: #171717;
+            position: relative;
+            z-index: 20;
+        }
+
+        .status-icons {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .signal {
+            width: 15px;
+            height: 11px;
+            background:
+                radial-gradient(circle at 1px 9px, #111 0 1.4px, transparent 1.8px),
+                linear-gradient(#111, #111) 5px 7px / 2.5px 4px no-repeat,
+                linear-gradient(#111, #111) 9px 4px / 2.5px 7px no-repeat,
+                linear-gradient(#111, #111) 13px 1px / 2.5px 10px no-repeat;
+        }
+
+        .wifi {
+            width: 16px;
+            height: 12px;
+            position: relative;
+            background: radial-gradient(circle at 50% 10px, #111 0 1.5px, transparent 1.9px);
+        }
+
+        .wifi::before,
+        .wifi::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            border: 4px solid #111;
+            border-left-color: transparent;
+            border-right-color: transparent;
+            border-bottom: 0;
+            transform: translateX(-50%);
+        }
+
+        .wifi::before {
+            top: 1px;
+            width: 16px;
+            height: 9px;
+            border-radius: 18px 18px 0 0;
+            border-width: 2.5px;
+        }
+
+        .wifi::after {
+            top: 6px;
+            width: 8px;
+            height: 4px;
+            border-width: 2px;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .battery {
+            width: 22px;
+            height: 11px;
+            border: 1.6px solid #111;
+            border-radius: 4px;
+            position: relative;
+            background: linear-gradient(#111, #111) 3px 3px / 14px 3.5px no-repeat;
+        }
+
+        .battery::before {
+            content: "";
+            position: absolute;
+            right: -3.5px;
+            top: 3px;
+            width: 2px;
+            height: 3.5px;
+            border-radius: 0 2px 2px 0;
+            background: #111;
+        }
+
+        .app {
+            position: absolute;
+            inset: 58px 0 0;
+            overflow: hidden;
+        }
+
+        .screen {
+            display: none;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px 20px 118px;
+            scrollbar-width: none;
+        }
+
+        #inicio {
+            padding-top: 4px;
+        }
+
+        .screen::-webkit-scrollbar {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .screen.no-nav {
+            padding-bottom: 58px;
+        }
+
+        .screen.with-player {
+            padding-bottom: calc(var(--nav-height) + var(--player-height) + 34px);
+        }
+
+        .topbar,
+        .brand-header,
+        .section-heading,
+        .row-between {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .brand-header {
+            position: relative;
+            z-index: 2;
+        }
+
+        .topbar {
+            margin-bottom: 22px;
+            gap: 10px;
+        }
+
+        .topbar-title {
+            flex: 1;
+            min-width: 0;
+            text-align: center;
+            font-size: 31px;
+            line-height: 1.04;
+        }
+
+        .topbar-title.left {
+            text-align: left;
+        }
+
+        .topbar-side {
+            width: auto;
+            min-width: 0;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .topbar-side.single {
+            width: 42px;
+        }
+
+        .stack {
+            display: grid;
+            gap: 16px;
+        }
+
+        /* components */
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--green);
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 22px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .brand-mark {
+            color: var(--gold);
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .icon-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .icon-button {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid rgba(232, 222, 206, 0.95);
+            background: rgba(255, 250, 243, 0.84);
+            color: var(--green);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(14px);
+            position: relative;
+        }
+
+        .icon-button.small {
+            width: 38px;
+            height: 38px;
+        }
+
+        .alert-dot {
+            position: absolute;
+            right: 7px;
+            top: 6px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #D9564F;
+            border: 1px solid var(--cream-2);
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.94);
+            background:
+                linear-gradient(135deg, rgba(14, 48, 39, 0.12), rgba(185, 137, 63, 0.16)),
+                url("https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=180&q=82") center / cover;
+            box-shadow: var(--shadow-sm);
+            flex-shrink: 0;
+        }
+
+        .search-bar {
+            min-height: 56px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.92);
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr) auto;
+            align-items: center;
+            gap: 12px;
+            padding: 0 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .search-bar input {
+            font-size: 15px;
+        }
+
+        .search-bar input::placeholder {
+            color: #767f7a;
+        }
+
+        .gold-icon {
+            color: var(--gold);
+        }
+
+        .btn {
+            min-height: 48px;
+            border-radius: 999px;
+            padding: 0 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-weight: 800;
+            font-size: 14px;
+            line-height: 1.15;
+            text-align: center;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            color: var(--white);
+            box-shadow: 0 12px 24px rgba(185, 137, 63, 0.28);
+        }
+
+        .btn-green {
+            background: var(--green);
+            color: var(--cream-2);
+            box-shadow: var(--shadow-green);
+        }
+
+        .btn-soft {
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.85);
+            color: var(--green);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .text-link {
+            background: transparent;
+            color: #93672F;
+            font-weight: 700;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-heading {
+            margin: 24px 0 14px;
+        }
+
+        .section-heading h2 {
+            font-size: 25px;
+            line-height: 1.06;
+        }
+
+        .sell-section-heading {
+            margin: 18px 0 10px;
+        }
+
+        .sell-section-heading h2 {
+            max-width: 270px;
+        }
+
+        .tag {
+            min-height: 28px;
+            border-radius: 999px;
+            background: #F2E8D8;
+            color: #97672F;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 12px;
+            font-size: 12px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            width: fit-content;
+        }
+
+        .image-bg {
+            background-color: #EDE3D4;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0;
+        }
+
+        .metric {
+            display: grid;
+            justify-items: center;
+            gap: 5px;
+            color: inherit;
+            text-align: center;
+            min-width: 0;
+            padding: 0 4px;
+        }
+
+        .metric strong {
+            display: block;
+            font-size: 15px;
+            font-weight: 800;
+            color: inherit;
+        }
+
+        .metric span {
+            display: block;
+            font-size: 12px;
+            line-height: 1.15;
+            color: inherit;
+        }
+
+        .location-line {
+            display: flex;
+            align-items: flex-start;
+            gap: 7px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.35;
+        }
+
+        .bottom-nav {
+            position: absolute;
+            z-index: 50;
+            left: 0;
+            bottom: 0;
+            width: 100%;
+            height: var(--nav-height);
+            min-height: var(--nav-height);
+            padding: 8px 15px 13px;
+            border-top: 1px solid rgba(232, 222, 206, 0.92);
+            border-radius: 26px 26px 0 0;
+            background: rgba(255, 250, 243, 0.88);
+            backdrop-filter: blur(22px);
+            display: grid;
+            grid-template-columns: repeat(5, minmax(0, 1fr));
+            align-items: center;
+            box-shadow: 0 -12px 30px rgba(32, 24, 13, 0.08);
+        }
+
+        .phone-screen[data-screen="detalle"] .bottom-nav,
+        .phone-screen[data-screen="publicar"] .bottom-nav {
+            display: none;
+        }
+
+        .nav-item {
+            min-width: 0;
+            min-height: 58px;
+            border-radius: 999px;
+            background: transparent;
+            color: #66756F;
+            display: grid;
+            place-items: center;
+            align-content: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .nav-item svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .nav-item.active {
+            color: var(--gold);
+            background: rgba(242, 232, 216, 0.82);
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-5px);
+        }
+
+        .mini-player {
+            position: absolute;
+            z-index: 45;
+            left: 14px;
+            bottom: calc(var(--nav-height) + 12px);
+            width: calc(100% - 28px);
+            height: var(--player-height);
+            min-height: var(--player-height);
+            border-radius: 15px;
+            background: linear-gradient(135deg, var(--green-dark), var(--green));
+            color: var(--cream-2);
+            display: grid;
+            grid-template-columns: 47px minmax(0, 1fr) 38px 22px;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            box-shadow: var(--shadow-green);
+        }
+
+        .mini-player-cover {
+            width: 47px;
+            height: 47px;
+            border-radius: 12px;
+            background: url("https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=160&q=84") center / cover, linear-gradient(135deg, #2B403A, #111);
+        }
+
+        .mini-player-title {
+            min-width: 0;
+        }
+
+        .mini-player-title strong,
+        .mini-player-title span {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .mini-player-title strong {
+            color: var(--cream-2);
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .mini-player-title span {
+            color: rgba(255, 250, 243, 0.72);
+            font-size: 12px;
+        }
+
+        .mini-player .icon-button {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.16);
+            color: var(--cream-2);
+            box-shadow: none;
+        }
+
+        /* screens: inicio */
+        .home-hero {
+            min-height: 238px;
+            margin: -42px -20px 0;
+            padding: 102px 20px 18px;
+            background:
+                linear-gradient(90deg, rgba(251, 246, 238, 1) 0%, rgba(251, 246, 238, 0.96) 34%, rgba(251, 246, 238, 0.54) 56%, rgba(251, 246, 238, 0) 100%),
+                linear-gradient(180deg, rgba(251, 246, 238, 0.96) 0%, rgba(251, 246, 238, 0.04) 32%, rgba(251, 246, 238, 0.02) 70%, rgba(251, 246, 238, 0.9) 100%),
+                url("https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=88") 86% center / cover,
+                linear-gradient(135deg, #F2E7D8, #D8C5A9);
+            position: relative;
+            z-index: 0;
+        }
+
+        .home-hello {
+            color: #9B6A30;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .home-title {
+            max-width: 82%;
+            font-size: 25px;
+            line-height: 1.12;
+            margin-bottom: 9px;
+        }
+
+        .home-copy {
+            max-width: 70%;
+            font-size: 12.5px;
+            line-height: 1.38;
+        }
+
+        .home-search {
+            margin-top: 14px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 14px 0 0;
+        }
+
+        .action-card {
+            min-width: 0;
+            min-height: 78px;
+            border-radius: 15px;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.86);
+            padding: 13px 12px;
+            display: grid;
+            grid-template-columns: 34px minmax(0, 1fr);
+            grid-template-rows: auto auto;
+            align-items: center;
+            align-content: center;
+            gap: 3px 10px;
+            color: var(--green);
+            text-align: left;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .action-card.featured {
+            border-color: rgba(185, 137, 63, 0.68);
+        }
+
+        .action-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #F0E5D3;
+            color: var(--green);
+            display: grid;
+            place-items: center;
+            grid-row: 1 / span 2;
+        }
+
+        .action-icon svg {
+            width: 22px;
+            height: 22px;
+            stroke-width: 1.8;
+        }
+
+        .action-card.featured .action-icon {
+            color: var(--white);
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+        }
+
+        .action-card strong {
+            display: block;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 15px;
+            line-height: 1.2;
+            min-height: 19px;
+            margin-bottom: 0;
+            white-space: normal;
+            overflow: visible;
+        }
+
+        .action-card.featured strong {
+            font-size: 9.7px;
+            line-height: 1.05;
+        }
+
+        .action-copy {
+            min-width: 0;
+            display: grid;
+            gap: 1px;
+        }
+
+        .action-copy span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.2;
+            white-space: normal;
+            overflow: visible;
+        }
+
+        .sell-card {
+            margin-top: 0;
+            height: 206px;
+            min-height: 206px;
+            margin-left: -10px;
+            margin-right: -10px;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            padding: 16px 16px;
+            color: var(--white);
+            background:
+                linear-gradient(100deg, rgba(8, 38, 31, 1) 0%, rgba(8, 38, 31, 0.99) 47%, rgba(8, 38, 31, 0.34) 48%, rgba(8, 38, 31, 0.02) 58%, rgba(8, 38, 31, 0) 100%),
+                url("https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=900&q=86") 74% center / cover,
+                var(--green-dark);
+            box-shadow: var(--shadow-green);
+        }
+
+        .sell-card::before {
+            content: "";
+            position: absolute;
+            z-index: 1;
+            inset: 0 44% 0 0;
+            background: linear-gradient(135deg, rgba(8, 38, 31, 1), rgba(11, 48, 40, 0.96));
+            clip-path: polygon(0 0, 94% 0, 100% 100%, 0 100%);
+        }
+
+        .sell-card-content {
+            width: 46%;
+            display: grid;
+            gap: 5px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .kicker {
+            color: #C99745;
+            text-transform: uppercase;
+            letter-spacing: 1.15px;
+            font-size: 8.6px;
+            font-weight: 800;
+        }
+
+        .sell-card .kicker {
+            color: #C99745;
+        }
+
+        .sell-card h2 {
+            color: var(--white);
+            font-size: 15px;
+            line-height: 1.08;
+        }
+
+        .sell-card p {
+            color: rgba(255, 250, 243, 0.82);
+            font-size: 8.3px;
+            line-height: 1.24;
+        }
+
+        .benefit-list {
+            display: none;
+        }
+
+        .benefit-pill {
+            min-height: 36px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--green-dark);
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            gap: 5px;
+            padding: 6px;
+            font-size: 7.4px;
+            font-weight: 800;
+            line-height: 1.16;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .benefit-pill svg {
+            width: 11px;
+            height: 11px;
+            color: var(--gold);
+        }
+
+        .sell-card .btn {
+            min-height: 29px;
+            padding: 0 11px;
+            justify-self: start;
+            font-size: 8.4px;
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .sell-card .btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .editorial-grid {
+            display: block;
+        }
+
+        .editorial-card {
+            width: calc(100% + 20px);
+            margin-left: -10px;
+            margin-right: -10px;
+            height: 218px;
+            min-height: 218px;
+            border-radius: 16px;
+            overflow: hidden;
+            padding: 22px 20px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            align-content: end;
+            align-items: flex-start;
+            gap: 10px;
+            position: relative;
+            text-align: left;
+            color: var(--white);
+            background:
+                linear-gradient(90deg, rgba(8, 38, 31, 0.95), rgba(8, 38, 31, 0.82) 46%, rgba(8, 38, 31, 0.3) 100%),
+                url("https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=760&q=84") 58% center / cover,
+                var(--green-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .zone-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.74), rgba(0, 0, 0, 0.08));
+        }
+
+        .zone-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .editorial-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .editorial-card .tag-row {
+            display: none;
+        }
+
+        .editorial-card .content-icon {
+            display: none;
+        }
+
+        .editorial-card h3 {
+            color: var(--white);
+            font-size: 20px;
+            line-height: 1.08;
+            max-width: 220px;
+        }
+
+        .editorial-card p {
+            color: rgba(255, 250, 243, 0.9);
+            font-size: 12px;
+            line-height: 1.35;
+            margin-top: 10px;
+            max-width: 218px;
+        }
+
+        .zone-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .zone-card {
+            min-height: 122px;
+            aspect-ratio: 1 / 1;
+            border-radius: 17px;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            padding: 13px 14px;
+            color: var(--white);
+            background-size: cover;
+            background-position: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .zone-card strong {
+            font-family: "Playfair Display", serif;
+            font-size: 20px;
+            line-height: 1;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.42);
+        }
+
+        /* screens: contenido */
+        .tabs {
+            min-height: 49px;
+            border-radius: 999px;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.68);
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            overflow: hidden;
+            margin-bottom: 22px;
+        }
+
+        .tab {
+            background: transparent;
+            color: var(--muted);
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .tab.active {
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            color: var(--white);
+        }
+
+        .article-hero {
+            min-height: 178px;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            padding: 16px 14px;
+            color: var(--white);
+            cursor: pointer;
+            background:
+                linear-gradient(90deg, rgba(8, 38, 31, 0.99) 0%, rgba(8, 38, 31, 0.97) 49%, rgba(8, 38, 31, 0.24) 50%, rgba(8, 38, 31, 0.03) 100%),
+                url("https://images.unsplash.com/photo-1600607688960-e095ff83135c?auto=format&fit=crop&w=900&q=86") 76% center / cover,
+                var(--green-dark);
+            box-shadow: var(--shadow-green);
+        }
+
+        .article-hero:focus-visible {
+            outline: 2px solid var(--gold-light);
+            outline-offset: 3px;
+        }
+
+        .article-hero::after {
+            content: "";
+            position: absolute;
+            left: 49%;
+            top: -30px;
+            bottom: -30px;
+            width: 1px;
+            background: rgba(211, 170, 99, 0.72);
+            transform: rotate(8deg);
+        }
+
+        .article-copy {
+            width: 49%;
+            position: relative;
+            z-index: 2;
+            display: grid;
+            gap: 7px;
+        }
+
+        .article-copy h2 {
+            color: var(--white);
+            font-size: 16.5px;
+            line-height: 1.08;
+        }
+
+        .article-copy p {
+            color: rgba(255, 250, 243, 0.78);
+            font-size: 9.2px;
+            line-height: 1.26;
+        }
+
+        .article-copy .kicker {
+            font-size: 8.5px;
+            letter-spacing: 0.9px;
+        }
+
+        .article-copy .btn {
+            min-height: 28px;
+            padding: 0 10px;
+            justify-self: start;
+            font-size: 9px;
+            gap: 6px;
+        }
+
+        .article-copy .btn svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        .read-time {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: rgba(255, 250, 243, 0.82);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .article-copy .read-time {
+            display: none;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+            margin-top: 18px;
+        }
+
+        .content-card {
+            min-height: 188px;
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.82);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr) auto;
+            cursor: pointer;
+            text-align: left;
+            color: var(--green);
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .content-card:hover,
+        .content-card:focus-visible {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 28px rgba(32, 24, 13, 0.12);
+            outline: none;
+        }
+
+        .content-image {
+            height: 96px;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .content-image .tag {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+        }
+
+        .play-button {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 2px solid var(--white);
+            background: rgba(14, 48, 39, 0.75);
+            color: var(--white);
+            display: grid;
+            place-items: center;
+        }
+
+        .play-button svg {
+            width: 15px;
+            height: 15px;
+            fill: currentColor;
+            stroke: none;
+            margin-left: 2px;
+        }
+
+        .content-body {
+            padding: 10px 12px 8px;
+            display: grid;
+            gap: 0;
+        }
+
+        .content-body h3 {
+            font-size: 14px;
+            line-height: 1.1;
+        }
+
+        .content-body p {
+            display: none;
+        }
+
+        .content-footer {
+            position: static;
+            padding: 0 12px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-top: auto;
+        }
+
+        .content-footer svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .content-modal {
+            position: absolute;
+            z-index: 70;
+            inset: 0;
+            display: none;
+            align-items: center;
+            padding: 18px;
+            background: rgba(8, 38, 31, 0.34);
+            backdrop-filter: blur(4px);
+        }
+
+        .content-modal.active {
+            display: flex;
+        }
+
+        .content-modal-card {
+            width: 100%;
+            max-height: calc(100% - 78px);
+            border-radius: 20px;
+            background: var(--cream-2);
+            border: 1px solid var(--line);
+            box-shadow: 0 24px 50px rgba(8, 38, 31, 0.25);
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .content-modal-card::-webkit-scrollbar {
+            display: none;
+        }
+
+        .content-modal-image {
+            height: 128px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .content-modal-body {
+            padding: 18px;
+            display: grid;
+            gap: 10px;
+        }
+
+        .content-modal-body h3 {
+            font-size: 24px;
+            line-height: 1.05;
+        }
+
+        .content-modal-body p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.42;
+        }
+
+        .content-modal-actions {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 10px;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .content-modal-actions .btn {
+            min-height: 42px;
+            padding: 0 14px;
+            font-size: 13px;
+        }
+
+        .content-modal.full #content-modal-read {
+            display: none;
+        }
+
+        .blog-full {
+            display: none;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .content-modal.full .blog-full {
+            display: grid;
+            gap: 10px;
+        }
+
+        .content-modal.full .preview-copy {
+            display: none;
+        }
+
+        /* screens: catalogo */
+        #catalogo .topbar {
+            margin-bottom: 14px;
+        }
+
+        #catalogo .search-bar {
+            min-height: 50px;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 2px;
+            margin: 12px 0 12px;
+        }
+
+        .filter-row::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-chip {
+            min-width: max-content;
+            min-height: 46px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.9);
+            color: var(--green);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 18px;
+            box-shadow: var(--shadow-sm);
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .filter-chip svg {
+            display: none;
+        }
+
+        .filter-chip.active {
+            background: var(--green);
+            border-color: var(--green);
+            color: var(--white);
+        }
+
+        .catalog-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-bottom: 10px;
+        }
+
+        .catalog-meta p {
+            font-size: 14px;
+        }
+
+        .featured-section {
+            margin: 4px 0 20px;
+        }
+
+        .featured-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 10px;
+        }
+
+        .featured-head h2 {
+            color: var(--green);
+            font-size: 28px;
+            line-height: 1;
+        }
+
+        .verified-chip {
+            min-height: 30px;
+            border-radius: 999px;
+            border: 1px solid rgba(185, 137, 63, 0.32);
+            background: rgba(211, 170, 99, 0.14);
+            color: var(--gold);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0 12px;
+            font-size: 12px;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .verified-chip svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2;
+        }
+
+        .featured-carousel {
+            position: relative;
+            overflow: hidden;
+            border-radius: 18px;
+            min-height: 288px;
+        }
+
+        .featured-slide {
+            width: 100%;
+            min-height: 288px;
+            border-radius: 18px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.92);
+            color: var(--green);
+            text-align: left;
+            box-shadow: var(--shadow-sm);
+            display: grid;
+            grid-template-rows: 132px minmax(0, 1fr);
+            opacity: 0;
+            pointer-events: none;
+            transform: translateX(16px);
+            transition: opacity 0.65s ease, transform 0.65s ease;
+            position: absolute;
+            inset: 0;
+        }
+
+        .featured-slide.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateX(0);
+            position: relative;
+        }
+
+        .featured-slide-image {
+            position: relative;
+            background:
+                linear-gradient(to top, rgba(8, 38, 31, 0.36), rgba(8, 38, 31, 0.02)),
+                var(--featured-image, linear-gradient(135deg, #D8C8B0, #9EB9B1)) center / cover;
+        }
+
+        .featured-status {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            min-height: 28px;
+            border-radius: 8px;
+            background: rgba(185, 137, 63, 0.92);
+            color: var(--white);
+            display: inline-flex;
+            align-items: center;
+            padding: 0 10px;
+            font-size: 11px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .featured-save {
+            position: absolute;
+            right: 12px;
+            top: 12px;
+            width: 38px;
+            height: 38px;
+            border-radius: 999px;
+            background: rgba(255, 250, 243, 0.94);
+            border: 1px solid rgba(232, 222, 206, 0.9);
+            display: grid;
+            place-items: center;
+            color: var(--green);
+            box-shadow: 0 10px 24px rgba(8, 38, 31, 0.16);
+        }
+
+        .featured-save svg {
+            width: 21px;
+            height: 21px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+        }
+
+        .featured-slide-body {
+            padding: 12px 14px 12px;
+        }
+
+        .featured-main {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: start;
+            gap: 10px;
+        }
+
+        .featured-main h3 {
+            font-size: 21px;
+            line-height: 1.04;
+            color: var(--green);
+        }
+
+        .featured-price {
+            color: var(--green);
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 18px;
+            line-height: 1.05;
+            font-weight: 800;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .featured-price span {
+            display: block;
+            color: var(--gold);
+            font-family: Inter, system-ui, sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        .featured-location {
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 13px;
+            line-height: 1.35;
+            margin: 6px 0 9px;
+        }
+
+        .featured-location svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            flex: 0 0 auto;
+        }
+
+        .featured-facts {
+            border-top: 1px solid var(--line);
+            padding-top: 8px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 7px;
+        }
+
+        .featured-fact {
+            min-width: 0;
+            color: var(--muted);
+            font-size: 9.5px;
+            line-height: 1.12;
+            text-align: center;
+        }
+
+        .featured-fact strong {
+            display: block;
+            color: var(--green);
+            font-size: 13px;
+            line-height: 1.1;
+            margin-bottom: 3px;
+        }
+
+        .featured-dots {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .featured-dots span {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(104, 117, 111, 0.32);
+            transition: width 0.3s ease, background 0.3s ease;
+        }
+
+        .featured-dots span.active {
+            width: 18px;
+            background: var(--gold);
+        }
+
+        .property-card {
+            width: 100%;
+            border-radius: 18px;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.94);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 18px;
+            text-align: left;
+            color: var(--green);
+        }
+
+        .property-thumb {
+            height: 162px;
+            position: relative;
+            background-size: cover;
+            background-position: center;
+            background-color: #d8c8b0;
+        }
+
+        .property-thumb::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(8, 38, 31, 0.08), rgba(8, 38, 31, 0.1));
+            pointer-events: none;
+        }
+
+        .property-status {
+            position: absolute;
+            left: 14px;
+            top: 14px;
+            z-index: 2;
+            min-height: 30px;
+            border-radius: 8px;
+            background: rgba(185, 137, 63, 0.94);
+            color: var(--white);
+            display: inline-flex;
+            align-items: center;
+            padding: 0 12px;
+            font-size: 11px;
+            font-weight: 850;
+            text-transform: uppercase;
+            letter-spacing: 0.35px;
+        }
+
+        .property-save {
+            position: absolute;
+            right: 14px;
+            top: 14px;
+            z-index: 2;
+            width: 42px;
+            height: 42px;
+            border-radius: 999px;
+            background: rgba(255, 250, 243, 0.96);
+            border: 1px solid rgba(232, 222, 206, 0.9);
+            color: var(--green);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 12px 24px rgba(8, 38, 31, 0.16);
+        }
+
+        .property-save svg {
+            width: 23px;
+            height: 23px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+        }
+
+        .property-card-body {
+            position: relative;
+            padding: 14px 16px 14px;
+            min-width: 0;
+        }
+
+        .property-card-main {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 94px;
+            gap: 8px;
+            align-items: start;
+        }
+
+        .property-card h3 {
+            width: auto;
+            min-width: 0;
+            font-size: 19.5px;
+            line-height: 1.05;
+            margin: 0;
+            overflow-wrap: normal;
+        }
+
+        .property-card .location-line {
+            margin: 11px 0 0;
+            font-size: 13.5px;
+            line-height: 1.35;
+            color: var(--muted);
+        }
+
+        .compact-price {
+            margin-top: 1px;
+            color: var(--green);
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 16.5px;
+            line-height: 1.02;
+            font-weight: 800;
+            text-align: right;
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        .compact-price span {
+            display: block;
+            color: var(--gold);
+            font-family: Inter, system-ui, sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        .mini-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 5px;
+            margin-top: 14px;
+            padding-top: 13px;
+            border-top: 1px solid var(--line);
+        }
+
+        .mini-metric {
+            color: var(--muted);
+            text-align: center;
+            font-size: 9.5px;
+            line-height: 1.15;
+            min-width: 0;
+            overflow-wrap: normal;
+        }
+
+        .mini-metric strong {
+            display: block;
+            color: var(--green);
+            font-size: 13px;
+            line-height: 1.05;
+            margin-bottom: 4px;
+        }
+
+        /* screens: detalle */
+        .detail-gallery {
+            height: 215px;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            background:
+                linear-gradient(to top, rgba(8, 38, 31, 0.52), rgba(8, 38, 31, 0.04)),
+                url("https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=1000&q=86") center / cover,
+                linear-gradient(135deg, #D8C8B0, #9EB9B1);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 22px;
+        }
+
+        .gallery-count {
+            position: absolute;
+            left: 14px;
+            bottom: 14px;
+            min-height: 34px;
+            border-radius: 999px;
+            background: rgba(8, 38, 31, 0.72);
+            color: var(--white);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 0 12px;
+            font-weight: 800;
+            font-size: 13px;
+        }
+
+        .gallery-dots {
+            position: absolute;
+            right: 16px;
+            bottom: 25px;
+            display: flex;
+            gap: 7px;
+        }
+
+        .gallery-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.45);
+        }
+
+        .gallery-dots span:first-child {
+            background: var(--white);
+        }
+
+        .detail-title-block {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 22px;
+        }
+
+        .detail-title-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .detail-title-row h1 {
+            font-size: 34px;
+            line-height: 1.08;
+        }
+
+        .premium-badge {
+            min-width: max-content;
+            width: fit-content;
+            border-radius: 999px;
+            background: #F1E6D4;
+            color: #97672F;
+            padding: 8px 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .premium-badge .brand-mark {
+            color: var(--gold);
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .big-price {
+            color: var(--green);
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 31px;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .detail-actions {
+            display: grid;
+            grid-template-columns: 1.05fr 1fr 0.95fr;
+            gap: 8px;
+            margin-bottom: 26px;
+        }
+
+        .detail-actions .btn {
+            min-height: 54px;
+            padding: 0 7px;
+            gap: 6px;
+            font-size: 12px;
+        }
+
+        .detail-actions .btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .spec-grid {
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: rgba(255, 250, 243, 0.86);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            box-shadow: var(--shadow-sm);
+        }
+
+        .spec-item {
+            min-height: 82px;
+            padding: 12px 10px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            align-items: start;
+            align-content: center;
+            gap: 7px;
+            border-right: 1px solid var(--line);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .spec-item svg {
+            width: 19px;
+            height: 19px;
+        }
+
+        .spec-item:nth-child(3n) {
+            border-right: 0;
+        }
+
+        .spec-item:nth-last-child(-n + 3) {
+            border-bottom: 0;
+        }
+
+        .spec-item span {
+            color: var(--muted);
+            font-size: 11.5px;
+            line-height: 1.18;
+        }
+
+        .spec-item strong {
+            display: block;
+            margin-top: 3px;
+            color: var(--green);
+            font-size: 14.5px;
+            line-height: 1.12;
+        }
+
+        .detail-section-title {
+            font-size: 25px;
+            margin-bottom: 14px;
+        }
+
+        .split-card {
+            min-height: 0;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.86);
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .split-card-copy {
+            padding: 17px 18px 18px;
+            display: grid;
+            align-content: start;
+            gap: 9px;
+        }
+
+        .split-card h3,
+        .map-card h3 {
+            font-size: 24px;
+            line-height: 1.05;
+        }
+
+        .split-card p {
+            color: var(--muted);
+            font-size: 13.5px;
+            line-height: 1.45;
+        }
+
+        .split-card-image {
+            min-height: 145px;
+            order: -1;
+            background: url("https://images.unsplash.com/photo-1600210492493-0946911123ea?auto=format&fit=crop&w=520&q=84") center / cover, linear-gradient(135deg, #E9DED1, #BFAF99);
+        }
+
+        .map-card {
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.86);
+            padding: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .fake-map {
+            height: 150px;
+            margin-top: 14px;
+            border-radius: 16px;
+            overflow: hidden;
+            position: relative;
+            background:
+                linear-gradient(90deg, rgba(150, 197, 213, 0.42) 0 17%, transparent 17%),
+                linear-gradient(22deg, transparent 0 45%, rgba(142, 185, 151, 0.38) 46% 55%, transparent 56%),
+                repeating-linear-gradient(26deg, #F4F1E9 0 18px, #DDD8CD 19px 20px, #F4F1E9 21px 44px);
+        }
+
+        .map-pin {
+            position: absolute;
+            left: 50%;
+            top: 38%;
+            width: 42px;
+            height: 42px;
+            border-radius: 50% 50% 50% 0;
+            transform: translate(-50%, -50%) rotate(-45deg);
+            background: var(--green);
+            box-shadow: 0 10px 24px rgba(8, 38, 31, 0.26);
+        }
+
+        .map-pin::after {
+            content: "";
+            position: absolute;
+            inset: 12px;
+            border-radius: 50%;
+            background: var(--cream);
+        }
+
+        /* screens: publicar */
+        .sell-hero {
+            min-height: 190px;
+            border-radius: 14px;
+            border: 0;
+            background:
+                linear-gradient(90deg, rgba(255, 244, 222, 1) 0%, rgba(255, 246, 229, 0.98) 39%, rgba(249, 232, 202, 0.82) 58%, rgba(241, 218, 181, 0.34) 100%),
+                url("https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=900&q=86") 72% center / cover,
+                var(--cream-2);
+            padding: 17px 13px 13px;
+            box-shadow: none;
+            margin: -6px -10px 16px;
+            overflow: hidden;
+        }
+
+        .sell-hero h2 {
+            max-width: 52%;
+            font-size: 19px;
+            line-height: 1.04;
+            margin-bottom: 8px;
+        }
+
+        .sell-hero p {
+            max-width: 47%;
+            font-size: 9.8px;
+            line-height: 1.32;
+        }
+
+        .hero-benefits {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+            margin-top: 12px;
+        }
+
+        .hero-benefit {
+            display: grid;
+            justify-items: center;
+            gap: 5px;
+            text-align: center;
+            color: var(--green);
+            text-shadow: 0 1px 12px rgba(255, 250, 243, 0.7);
+            font-size: 8.1px;
+            line-height: 1.18;
+            font-weight: 600;
+        }
+
+        .hero-benefit-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: rgba(255, 250, 243, 0.88);
+            color: var(--gold);
+            display: grid;
+            place-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .step-card {
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.86);
+            padding: 16px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .step-head {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 12px;
+            align-items: start;
+            margin-bottom: 18px;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--green);
+            color: var(--white);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+        }
+
+        .step-head h2 {
+            font-size: 22px;
+            line-height: 1.08;
+        }
+
+        .step-head p {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.32;
+            margin-top: 3px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .field {
+            min-height: 50px;
+            border-radius: 13px;
+            border: 1px solid #DED2C2;
+            background: rgba(255, 250, 243, 0.72);
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            gap: 9px;
+            padding: 0 12px;
+            color: var(--muted);
+            font-size: 13.5px;
+            overflow: hidden;
+        }
+
+        .field svg {
+            width: 19px;
+            height: 19px;
+            flex: 0 0 auto;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field.textarea {
+            min-height: 94px;
+            align-items: start;
+            padding-top: 15px;
+        }
+
+        .field small {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.35;
+            margin-top: 4px;
+        }
+
+        .photo-uploader {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .upload-box {
+            min-height: 128px;
+            border-radius: 16px;
+            border: 1px dashed var(--gold);
+            color: var(--green);
+            display: grid;
+            place-items: center;
+            text-align: center;
+            padding: 16px;
+            font-weight: 700;
+            background: rgba(255, 250, 243, 0.74);
+        }
+
+        .upload-box svg {
+            width: 34px;
+            height: 34px;
+            color: var(--gold);
+            margin-bottom: 8px;
+            stroke-width: 1.6;
+        }
+
+        .upload-box small {
+            display: block;
+            margin-top: 6px;
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 500;
+            line-height: 1.25;
+        }
+
+        .photo-thumb {
+            min-height: 72px;
+            border-radius: 13px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .photo-strip {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 9px;
+        }
+
+        .add-photo {
+            min-height: 72px;
+            border-radius: 13px;
+            background: #F2E8D8;
+            color: var(--gold);
+            display: grid;
+            place-items: center;
+            gap: 5px;
+            padding: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .contact-option {
+            min-height: 68px;
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            align-items: center;
+            gap: 12px;
+            padding: 12px 74px 12px 12px;
+            position: relative;
+        }
+
+        .contact-option strong {
+            display: block;
+            color: var(--green);
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .toggle {
+            width: 54px;
+            height: 30px;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            padding: 3px;
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .toggle::after {
+            content: "";
+            display: block;
+            width: 24px;
+            height: 24px;
+            margin-left: auto;
+            border-radius: 50%;
+            background: var(--white);
+        }
+
+        .submit-button {
+            width: 100%;
+            min-height: 62px;
+            font-family: "Playfair Display", Georgia, serif;
+            font-size: 22px;
+            margin-top: 0;
+        }
+
+        .security-note {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        /* screens: comparar */
+        .compare-subtitle {
+            margin: -10px 0 20px;
+            color: var(--muted);
+            font-size: 15px;
+            line-height: 1.45;
+            text-align: center;
+        }
+
+        .compare-cards {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .compare-card {
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            background: rgba(255, 250, 243, 0.92);
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .compare-image {
+            height: 112px;
+            background-size: cover;
+            background-position: center;
+        }
+
+        .remove-button {
+            position: absolute;
+            right: 10px;
+            top: 10px;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: rgba(255, 250, 243, 0.96);
+            color: var(--green);
+            display: grid;
+            place-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .compare-card-body {
+            padding: 12px 12px 13px;
+            display: grid;
+            gap: 7px;
+        }
+
+        .compare-card h2 {
+            font-size: 18px;
+            line-height: 1.06;
+        }
+
+        .compare-price {
+            color: #97672F;
+            font-size: 14.5px;
+            line-height: 1.12;
+            font-weight: 800;
+        }
+
+        .compare-card .location-line {
+            font-size: 12px;
+            line-height: 1.25;
+            margin: 0;
+        }
+
+        .compare-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin: 14px 0 18px;
+        }
+
+        .compare-actions .btn {
+            width: 100%;
+            min-height: 43px;
+        }
+
+        .compare-table {
+            border-radius: 14px;
+            border: 1px solid var(--line);
+            overflow: hidden;
+            background: rgba(255, 250, 243, 0.78);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .table-row {
+            display: grid;
+            grid-template-columns: 25% 37.5% 37.5%;
+            min-height: 54px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .table-row:last-child {
+            border-bottom: 0;
+        }
+
+        .table-cell {
+            min-width: 0;
+            padding: 11px 9px;
+            border-right: 1px solid var(--line);
+            color: var(--green-dark);
+            font-size: 12.5px;
+            line-height: 1.28;
+            overflow-wrap: normal;
+            word-break: normal;
+        }
+
+        .table-cell:last-child {
+            border-right: 0;
+        }
+
+        .table-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 11.5px;
+            line-height: 1.15;
+        }
+
+        .emphasis {
+            color: #97672F;
+            font-weight: 800;
+        }
+
+        .amenities-list {
+            display: grid;
+            gap: 7px;
+            font-size: 11.5px;
+        }
+
+        .amenities-list span {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 6px;
+        }
+
+        .amenities-list svg {
+            width: 15px;
+            height: 15px;
+            color: var(--gold);
+        }
+
+        .recommend-card {
+            border-radius: 16px;
+            border: 1px solid rgba(185, 137, 63, 0.62);
+            background: rgba(255, 250, 243, 0.88);
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 46px minmax(0, 1fr);
+            gap: 13px;
+            align-items: center;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .recommend-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--gold-light), var(--gold));
+            color: var(--white);
+            display: grid;
+            place-items: center;
+        }
+
+        .recommend-icon .brand-mark {
+            color: inherit;
+            font-size: 19px;
+            line-height: 1;
+        }
+
+        .recommend-card h3 {
+            font-size: 19px;
+            line-height: 1.08;
+        }
+
+        .recommend-card p {
+            color: var(--muted);
+            font-size: 12.5px;
+            line-height: 1.35;
+        }
+
+        .recommend-card .btn {
+            grid-column: 1 / -1;
+            justify-self: stretch;
+        }
+
+        /* responsive */
+        @media (min-width: 700px) {
+            body {
+                background:
+                    radial-gradient(circle at top, rgba(255, 255, 255, 0.35), transparent 34%),
+                    #17201D;
+            }
+
+            .phone {
+                box-shadow:
+                    inset 0 0 0 2px rgba(255,255,255,0.22),
+                    0 28px 70px rgba(0,0,0,0.62);
+            }
+        }
+
+        @media (max-height: 760px) {
+            .topbar {
+                gap: 5px;
+            }
+
+            .topbar-title {
+                font-size: 25px;
+            }
+
+            .topbar-title.left {
+                font-size: 24px;
+            }
+
+            #catalogo .topbar-title {
+                font-size: 24px;
+            }
+
+            .topbar-side {
+                gap: 6px;
+            }
+
+            .icon-button {
+                width: 34px;
+                height: 34px;
+            }
+
+            .avatar {
+                width: 34px;
+                height: 34px;
+                border-width: 2px;
+            }
+
+            .brand-header .icon-button,
+            .brand-header .avatar {
+                width: 32px;
+                height: 32px;
+            }
+
+            .spec-item {
+                grid-template-columns: 1fr;
+                align-items: start;
+                gap: 5px;
+                padding: 11px 9px;
+            }
+
+            .spec-item svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .screen {
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .brand {
+                font-size: 24px;
+                gap: 8px;
+            }
+
+            .brand-mark {
+                font-size: 27px;
+            }
+
+            .icon-button {
+                width: 42px;
+                height: 42px;
+            }
+
+            .avatar {
+                width: 42px;
+                height: 42px;
+            }
+
+            .home-hero {
+                margin-left: -18px;
+                margin-right: -18px;
+                padding-left: 18px;
+                padding-right: 18px;
+            }
+
+            .home-title {
+                font-size: 29px;
+                max-width: 70%;
+            }
+
+            .home-copy {
+                max-width: 66%;
+                font-size: 14px;
+            }
+
+            .quick-actions {
+                gap: 10px;
+                margin-left: 0;
+                margin-right: 0;
+            }
+
+            .action-card {
+                min-height: 76px;
+                padding: 12px 10px;
+                grid-template-columns: 32px minmax(0, 1fr);
+                gap: 3px 9px;
+            }
+
+            .action-icon {
+                width: 32px;
+                height: 32px;
+            }
+
+            .action-icon svg {
+                width: 20px;
+                height: 20px;
+            }
+
+            .action-card strong {
+                font-size: 14.5px;
+            }
+
+            .action-copy span {
+                font-size: 10.5px;
+            }
+
+            .sell-card {
+                height: 206px;
+                min-height: 206px;
+                margin-left: -10px;
+                margin-right: -10px;
+            }
+
+            .sell-card-content {
+                width: 46%;
+            }
+
+            .sell-card h2 {
+                font-size: 14.5px;
+            }
+
+            .sell-card p {
+                font-size: 8px;
+            }
+
+            .benefit-list {
+                width: 82px;
+                right: 8px;
+                top: 36px;
+            }
+
+            .benefit-pill {
+                min-height: 35px;
+                font-size: 7px;
+                padding: 6px;
+            }
+
+            .editorial-card {
+                height: 218px;
+                min-height: 218px;
+            }
+
+            .editorial-card h3 {
+                font-size: 20px;
+            }
+
+            .zone-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .zone-card {
+                min-height: 112px;
+                padding: 12px;
+            }
+
+            .zone-card strong {
+                font-size: 18px;
+            }
+
+            .topbar-title {
+                font-size: 30px;
+            }
+
+            .topbar-side {
+                width: 84px;
+            }
+
+            .featured-carousel,
+            .featured-slide {
+                min-height: 284px;
+            }
+
+            .featured-main h3 {
+                font-size: 20px;
+            }
+
+            .featured-price {
+                text-align: right;
+                font-size: 18px;
+            }
+
+            .featured-facts {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                row-gap: 0;
+            }
+
+            .property-card {
+                border-radius: 17px;
+            }
+
+            .property-thumb {
+                height: 160px;
+            }
+
+            .property-card-body {
+                padding: 14px 14px 13px;
+            }
+
+            .property-card-main {
+                grid-template-columns: minmax(0, 1fr) 88px;
+                gap: 7px;
+            }
+
+            .property-card h3 {
+                font-size: 18.5px;
+            }
+
+            .compact-price {
+                font-size: 15.5px;
+            }
+
+            .mini-metrics {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 5px;
+            }
+
+            .mini-metric {
+                font-size: 9px;
+            }
+
+            .mini-metric strong {
+                font-size: 12.5px;
+            }
+
+            .detail-title-row {
+                display: grid;
+                gap: 10px;
+            }
+
+            .detail-title-row h1 {
+                font-size: 30px;
+            }
+
+            .premium-badge {
+                width: fit-content;
+            }
+
+            .detail-actions {
+                grid-template-columns: 1.05fr 1fr 0.95fr;
+            }
+
+            .spec-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+
+            .spec-item,
+            .spec-item:nth-child(3n) {
+                border-right: 1px solid var(--line);
+            }
+
+            .spec-item:nth-child(2n) {
+                border-right: 1px solid var(--line);
+            }
+
+            .spec-item:nth-child(3n) {
+                border-right: 0;
+            }
+
+            .spec-item:nth-last-child(-n + 3) {
+                border-bottom: 0;
+            }
+
+            .spec-item:last-child {
+                border-bottom: 0;
+            }
+
+            .split-card {
+                grid-template-columns: 1fr;
+            }
+
+            .split-card-image {
+                min-height: 150px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .photo-uploader {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .upload-box {
+                min-height: 120px;
+            }
+
+            .add-photo {
+                min-height: 68px;
+            }
+
+            .compare-subtitle {
+                margin-left: 0;
+            }
+
+            .compare-cards {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+            }
+
+            .table-cell {
+                padding: 10px 7px;
+                font-size: 12px;
+            }
+
+            .table-label {
+                font-size: 11px;
+            }
+
+            .compare-card h2 {
+                font-size: 17px;
+            }
+
+            .compare-price {
+                font-size: 14px;
+            }
+
+            .article-copy {
+                width: 49%;
+            }
+
+            .article-copy h2 {
+                font-size: 16.5px;
+            }
+
+            .content-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .mini-player {
+                width: calc(100% - 20px);
+                grid-template-columns: 44px minmax(0, 1fr) 38px 18px;
+                gap: 9px;
+                padding: 10px;
+            }
+
+            .mini-player-cover {
+                width: 44px;
+                height: 44px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="phone">
+        <div class="phone-screen" id="phone-screen" data-screen="inicio">
+            <div class="notch"></div>
+            <div class="status">
+                <span>9:41</span>
+                <div class="status-icons">
+                    <span class="signal"></span>
+                    <span class="wifi"></span>
+                    <span class="battery"></span>
+                </div>
+            </div>
+
+            <main class="app">
+        <section id="inicio" class="screen active">
+            <header class="brand-header">
+                <div class="brand"><span class="brand-mark">&#10022;</span>Fortaleza</div>
+                <div class="icon-row">
+                    <button class="icon-button" aria-label="Notificaciones">
+                        <span class="alert-dot"></span>
+                        <svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    </button>
+                    <button class="avatar" aria-label="Perfil"></button>
+                </div>
+            </header>
+
+            <div class="home-hero">
+                <p class="home-hello">Bienvenida de nuevo, Sofía</p>
+                <h1 class="home-title">Hogares que inspiran vidas extraordinarias.</h1>
+                <p class="home-copy">Te ayudamos a encontrar tu lugar ideal o vender con confianza y resultados.</p>
+            </div>
+
+            <div class="section-heading sell-section-heading">
+                <h2>Vende tu propiedad con nosotros</h2>
+            </div>
+
+            <article class="sell-card">
+                <div class="sell-card-content">
+                    <h2>Maximiza el valor de tu propiedad.</h2>
+                    <p>Estrategia, valoración precisa y acompañamiento experto en cada paso.</p>
+                    <button class="btn btn-gold" onclick="showScreen('publicar')">Quiero vender <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+                </div>
+                <div class="benefit-list">
+                    <div class="benefit-pill"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg><span>Valoración gratuita</span></div>
+                    <div class="benefit-pill"><svg viewBox="0 0 24 24"><path d="M4 19V5h16v14z"/><path d="M8 15l3-3 2 2 3-4"/></svg><span>Marketing premium</span></div>
+                    <div class="benefit-pill"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-2 2-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V20h-3v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1-2-2 .1-.1A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.5-1H3v-3h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1 2-2 .1.1a1.7 1.7 0 0 0 1.9.3 1.7 1.7 0 0 0 1-1.5V4h3v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1 2 2-.1.1a1.7 1.7 0 0 0-.3 1.9 1.7 1.7 0 0 0 1.5 1h.1v3h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span>Red de compradores calificados</span></div>
+                </div>
+            </article>
+
+            <div class="section-heading">
+                <h2>Para ti</h2>
+                <button class="text-link" onclick="showScreen('catalogo')">Explorar todas</button>
+            </div>
+            <div class="zone-grid">
+                <button class="zone-card" onclick="showScreen('catalogo')" style="background-image:url('https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=420&q=84')"><strong>Compra</strong></button>
+                <button class="zone-card" onclick="showScreen('catalogo')" style="background-image:url('https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=420&q=84')"><strong>Alquila</strong></button>
+                <button class="zone-card" onclick="showScreen('catalogo')" style="background-image:url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=420&q=84')"><strong>Comercio</strong></button>
+                <button class="zone-card" onclick="showScreen('catalogo')" style="background-image:url('https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=420&q=84')"><strong>Proyecto</strong></button>
+            </div>
+
+            <div class="section-heading">
+                <h2>Contenido para inspirarte</h2>
+                <button class="text-link" onclick="showScreen('contenido')">Ver todo <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+            </div>
+            <div class="editorial-grid">
+                <button class="editorial-card" onclick="showScreen('contenido')">
+                    <span>
+                        <h3>conoce nuestros blogs y podcast mas recientes</h3>
+                        <p>Ideas, tendencias y conversaciones para invertir, vender y vivir mejor.</p>
+                    </span>
+                </button>
+            </div>
+        </section>
+
+        <section id="contenido" class="screen with-player">
+            <header class="topbar">
+                <button class="icon-button" onclick="showScreen('inicio')" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
+                <h1 class="topbar-title">Contenido</h1>
+                <div class="topbar-side">
+                    <button class="icon-button" aria-label="Buscar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></button>
+                    <button class="icon-button" aria-label="Filtros"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button>
+                </div>
+            </header>
+
+            <div class="tabs">
+                <button class="tab active">Todo</button>
+                <button class="tab">Blogs</button>
+                <button class="tab">Podcasts</button>
+            </div>
+
+            <article class="article-hero" role="button" tabindex="0" onclick="openContentItem('blog','5 claves para invertir con visión de futuro','5 min de lectura','https://images.unsplash.com/photo-1600607688960-e095ff83135c?auto=format&fit=crop&w=900&q=86')" onkeydown="if(event.key==='Enter'){openContentItem('blog','5 claves para invertir con visión de futuro','5 min de lectura','https://images.unsplash.com/photo-1600607688960-e095ff83135c?auto=format&fit=crop&w=900&q=86')}">
+                <div class="article-copy">
+                    <p class="kicker">Artículo destacado</p>
+                    <h2>5 claves para invertir con visión de futuro</h2>
+                    <p>Estrategias para construir patrimonio y elegir mejor.</p>
+                    <button class="btn btn-gold" onclick="event.stopPropagation(); openContentItem('blog','5 claves para invertir con visión de futuro','5 min de lectura','https://images.unsplash.com/photo-1600607688960-e095ff83135c?auto=format&fit=crop&w=900&q=86')">Leer artículo <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+                    <span class="read-time"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 min de lectura</span>
+                </div>
+            </article>
+
+            <div class="content-grid">
+                <article class="content-card" role="button" tabindex="0" onclick="openContentItem('blog','Tendencias de diseño que revalorizan tu hogar','4 min de lectura','https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=720&q=84')" onkeydown="if(event.key==='Enter'){openContentItem('blog','Tendencias de diseño que revalorizan tu hogar','4 min de lectura','https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=720&q=84')}">
+                    <div class="content-image" style="background-image:url('https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=520&q=84')"><span class="tag">Blog</span></div>
+                    <div class="content-body"><h3>Tendencias de diseño que revalorizan tu hogar</h3></div>
+                    <div class="content-footer"><span>4 min de lectura</span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></div>
+                </article>
+                <article class="content-card" role="button" tabindex="0" onclick="openContentItem('podcast','Inversión inmobiliaria con propósito','Episodio 12 · 28 min','https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=720&q=84')" onkeydown="if(event.key==='Enter'){openContentItem('podcast','Inversión inmobiliaria con propósito','Episodio 12 · 28 min','https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=720&q=84')}">
+                    <div class="content-image" style="background-image:url('https://images.unsplash.com/photo-1590602847861-f357a9332bbc?auto=format&fit=crop&w=520&q=84')"><span class="tag">Podcast</span></div>
+                    <div class="content-body"><h3>Inversión inmobiliaria con propósito</h3></div>
+                    <div class="content-footer"><span>28 min</span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></div>
+                </article>
+                <article class="content-card" role="button" tabindex="0" onclick="openContentItem('blog','Zonas emergentes en Fortaleza para invertir en 2026','5 min de lectura','https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=720&q=84')" onkeydown="if(event.key==='Enter'){openContentItem('blog','Zonas emergentes en Fortaleza para invertir en 2026','5 min de lectura','https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=720&q=84')}">
+                    <div class="content-image" style="background-image:url('https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=520&q=84')"><span class="tag">Blog</span></div>
+                    <div class="content-body"><h3>Zonas emergentes en Fortaleza para invertir en 2026</h3></div>
+                    <div class="content-footer"><span>5 min de lectura</span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></div>
+                </article>
+                <article class="content-card" role="button" tabindex="0" onclick="openContentItem('podcast','Turismo, rentas cortas y el futuro del real estate','Episodio 18 · 32 min','https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=720&q=84')" onkeydown="if(event.key==='Enter'){openContentItem('podcast','Turismo, rentas cortas y el futuro del real estate','Episodio 18 · 32 min','https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=720&q=84')}">
+                    <div class="content-image" style="background-image:url('https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=520&q=84')"><span class="tag">Podcast</span></div>
+                    <div class="content-body"><h3>Turismo, rentas cortas y el futuro del real estate</h3></div>
+                    <div class="content-footer"><span>32 min</span><svg viewBox="0 0 24 24"><path d="M6 4h12v17l-6-4-6 4z"/></svg></div>
+                </article>
+            </div>
+        </section>
+
+        <section id="catalogo" class="screen">
+            <header class="topbar">
+                <button class="icon-button" onclick="showScreen('inicio')" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
+                <h1 class="topbar-title">Propiedades</h1>
+                <div class="topbar-side">
+                    <button class="icon-button" aria-label="Notificaciones"><span class="alert-dot"></span><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+                    <button class="avatar" aria-label="Perfil"></button>
+                </div>
+            </header>
+
+            <label class="search-bar">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input type="text" placeholder="Buscar zonas, propiedades, servicios...">
+                <svg class="gold-icon" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>
+            </label>
+
+            <div class="filter-row">
+                <button class="filter-chip active">Venta</button>
+                <button class="filter-chip">Alquiler</button>
+                <button class="filter-chip">Comercial</button>
+                <button class="filter-chip">Proyecto</button>
+                <button class="filter-chip">Edificio</button>
+                <button class="filter-chip">Más filtros</button>
+            </div>
+
+            <div class="catalog-meta">
+                <p>128 propiedades encontradas</p>
+                <button class="text-link"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Más recientes</button>
+            </div>
+
+            <section class="featured-section" aria-label="Propiedades destacadas">
+                <div class="featured-head">
+                    <h2>Destacadas</h2>
+                    <span class="verified-chip"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Verificadas</span>
+                </div>
+
+                <div class="featured-carousel" id="featured-carousel">
+                    <button class="featured-slide active" onclick="showScreen('detalle')" style="--featured-image:url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=86')">
+                        <div class="featured-slide-image">
+                            <span class="featured-status">En venta</span>
+                            <span class="featured-save" onclick="event.stopPropagation()" aria-label="Guardar"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+                        </div>
+                        <div class="featured-slide-body">
+                            <div class="featured-main">
+                                <h3>Villa Horizonte</h3>
+                                <div class="featured-price">USD 850,000<span>En venta</span></div>
+                            </div>
+                            <p class="featured-location"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/><circle cx="12" cy="10" r="2"/></svg>Lomas del Guijarro, Tegucigalpa</p>
+                            <div class="featured-facts">
+                                <span class="featured-fact"><strong>4</strong>Dormitorios</span>
+                                <span class="featured-fact"><strong>4.5</strong>Baños</span>
+                                <span class="featured-fact"><strong>2</strong>Parqueos</span>
+                                <span class="featured-fact"><strong>320 m²</strong>Construcción</span>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button class="featured-slide" onclick="showScreen('detalle')" style="--featured-image:url('https://images.unsplash.com/photo-1600607688960-e095ff83135c?auto=format&fit=crop&w=900&q=86')">
+                        <div class="featured-slide-image">
+                            <span class="featured-status">En alquiler</span>
+                            <span class="featured-save" onclick="event.stopPropagation()" aria-label="Guardar"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+                        </div>
+                        <div class="featured-slide-body">
+                            <div class="featured-main">
+                                <h3>Penthouse Torre Ámbar</h3>
+                                <div class="featured-price">USD 3,500<span>Alquiler</span></div>
+                            </div>
+                            <p class="featured-location"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/><circle cx="12" cy="10" r="2"/></svg>Colonia San Ignacio, Tegucigalpa</p>
+                            <div class="featured-facts">
+                                <span class="featured-fact"><strong>3</strong>Dormitorios</span>
+                                <span class="featured-fact"><strong>3.5</strong>Baños</span>
+                                <span class="featured-fact"><strong>2</strong>Parqueos</span>
+                                <span class="featured-fact"><strong>222 m²</strong>Construcción</span>
+                            </div>
+                        </div>
+                    </button>
+
+                    <button class="featured-slide" onclick="showScreen('detalle')" style="--featured-image:url('https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=900&q=86')">
+                        <div class="featured-slide-image">
+                            <span class="featured-status">Comercial</span>
+                            <span class="featured-save" onclick="event.stopPropagation()" aria-label="Guardar"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></span>
+                        </div>
+                        <div class="featured-slide-body">
+                            <div class="featured-main">
+                                <h3>Local Torre Metrópolis</h3>
+                                <div class="featured-price">USD 325,500<span>En venta</span></div>
+                            </div>
+                            <p class="featured-location"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/><circle cx="12" cy="10" r="2"/></svg>Distrito Comercial, Tegucigalpa</p>
+                            <div class="featured-facts">
+                                <span class="featured-fact"><strong>2</strong>Oficinas</span>
+                                <span class="featured-fact"><strong>1</strong>Recepción</span>
+                                <span class="featured-fact"><strong>2</strong>Parqueos</span>
+                                <span class="featured-fact"><strong>130 m²</strong>Área útil</span>
+                            </div>
+                        </div>
+                    </button>
+                </div>
+
+                <div class="featured-dots" aria-hidden="true">
+                    <span class="active"></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </section>
+
+            <div class="property-card" role="button" tabindex="0" onclick="showScreen('detalle')" onkeydown="if(event.key==='Enter'){showScreen('detalle')}">
+                <div class="property-thumb" style="background-image:url('https://images.unsplash.com/photo-1600607688960-e095ff83135c?auto=format&fit=crop&w=760&q=84')">
+                    <span class="property-status">Nueva</span>
+                    <button class="property-save" onclick="event.stopPropagation()" aria-label="Guardar"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>
+                </div>
+                <div class="property-card-body">
+                    <div class="property-card-main">
+                        <h3>Apartamento Bellevue</h3>
+                        <div class="compact-price">USD 450,000<span>En venta</span></div>
+                    </div>
+                    <p class="location-line"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/></svg>Colonia San Ignacio, Tegucigalpa</p>
+                    <div class="mini-metrics">
+                        <span class="mini-metric"><strong>3</strong>Dormitorios</span>
+                        <span class="mini-metric"><strong>3</strong>Baños</span>
+                        <span class="mini-metric"><strong>2</strong>Parqueos</span>
+                        <span class="mini-metric"><strong>320 m²</strong>Const.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="property-card" role="button" tabindex="0" onclick="showScreen('detalle')" onkeydown="if(event.key==='Enter'){showScreen('detalle')}">
+                <div class="property-thumb" style="background-image:url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=760&q=84')">
+                    <span class="property-status">Premium</span>
+                    <button class="property-save" onclick="event.stopPropagation()" aria-label="Guardar"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>
+                </div>
+                <div class="property-card-body">
+                    <div class="property-card-main">
+                        <h3>Casa El Mirador</h3>
+                        <div class="compact-price">USD 620,000<span>En venta</span></div>
+                    </div>
+                    <p class="location-line"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/></svg>Valle de Ángeles, Francisco Morazán</p>
+                    <div class="mini-metrics">
+                        <span class="mini-metric"><strong>4</strong>Dormitorios</span>
+                        <span class="mini-metric"><strong>4</strong>Baños</span>
+                        <span class="mini-metric"><strong>3</strong>Parqueos</span>
+                        <span class="mini-metric"><strong>280 m²</strong>Const.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="detalle" class="screen no-nav">
+            <header class="topbar">
+                <button class="icon-button" onclick="showScreen('catalogo')" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+                <span></span>
+                <div class="topbar-side">
+                    <button class="icon-button" aria-label="Compartir"><svg viewBox="0 0 24 24"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/></svg></button>
+                    <button class="icon-button" aria-label="Favorito"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>
+                </div>
+            </header>
+
+            <div class="detail-gallery">
+                <span class="gallery-count"><svg viewBox="0 0 24 24"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3"/></svg>1 / 18</span>
+                <div class="gallery-dots"><span></span><span></span><span></span><span></span><span></span></div>
+            </div>
+
+            <div class="detail-title-block">
+                <div class="detail-title-row">
+                    <h1>Casa de lujo en Lomas del Guijarro</h1>
+                    <span class="premium-badge"><span class="brand-mark">✦</span>Residencia premium</span>
+                </div>
+                <p class="location-line"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/><circle cx="12" cy="10" r="2"/></svg>Lomas del Guijarro, Tegucigalpa</p>
+                <div><div class="big-price">US$ 1,250,000</div><p>Negociable</p></div>
+            </div>
+
+            <div class="detail-actions">
+                <button class="btn btn-gold"><svg viewBox="0 0 24 24"><path d="M7 3v4M17 3v4M4 9h16M5 5h14v16H5z"/></svg>Agendar visita</button>
+                <button class="btn btn-soft"><svg viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5Z"/><path d="M9 9c.5 2 2 3.5 4 4"/></svg>WhatsApp</button>
+                <button class="btn btn-soft"><svg viewBox="0 0 24 24"><path d="M21 16V8l-9-5-9 5v8l9 5 9-5z"/><path d="M3.3 7.5L12 12l8.7-4.5M12 22V12"/></svg>Tour 3D</button>
+            </div>
+
+            <div class="stack">
+                <div><h2 class="detail-section-title">Ficha técnica</h2>
+                    <div class="spec-grid">
+                        <div class="spec-item"><svg viewBox="0 0 24 24"><path d="M3 11h18v8M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/></svg><div><span>Habitaciones</span><strong>5</strong></div></div>
+                        <div class="spec-item"><svg viewBox="0 0 24 24"><path d="M5 11h14v3a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5v-3z"/><path d="M7 11V5a2 2 0 0 1 2-2"/></svg><div><span>Baños</span><strong>5.5</strong></div></div>
+                        <div class="spec-item"><svg viewBox="0 0 24 24"><path d="M5 16h14l-1-5H6l-1 5z"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/></svg><div><span>Parqueos</span><strong>4</strong></div></div>
+                        <div class="spec-item"><svg viewBox="0 0 24 24"><path d="M4 20V4h10l6 6v10z"/></svg><div><span>Construcción</span><strong>520 m²</strong></div></div>
+                        <div class="spec-item"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z" stroke-dasharray="5 4"/></svg><div><span>Terreno</span><strong>1,050 m²</strong></div></div>
+                        <div class="spec-item"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><div><span>Tipo de propiedad</span><strong>Casa</strong></div></div>
+                        <div class="spec-item"><svg viewBox="0 0 24 24"><path d="M4 21V3h12v18"/><path d="M8 7h2M8 11h2M8 15h2"/></svg><div><span>Nivel</span><strong>2 niveles</strong></div></div>
+                        <div class="spec-item"><svg viewBox="0 0 24 24"><path d="M7 3v4M17 3v4M4 9h16M5 5h14v16H5z"/></svg><div><span>Antigüedad</span><strong>3 años</strong></div></div>
+                        <div class="spec-item"><svg viewBox="0 0 24 24"><path d="M12 3l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.8 6.2 21l1.1-6.5-4.7-4.6 6.5-.9z"/></svg><div><span>Amenidades</span><strong>Ver todas</strong></div></div>
+                    </div>
+                </div>
+
+                <article class="split-card">
+                    <div class="split-card-copy"><h3>Descripción</h3><p>Elegancia, amplitud y diseño contemporáneo se combinan en esta residencia exclusiva. Acabados de primera, espacios iluminados y vistas verdes que elevan tu estilo de vida.</p><button class="text-link">Ver más <svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button></div>
+                    <div class="split-card-image"></div>
+                </article>
+
+                <article class="map-card">
+                    <h3>Ubicación</h3>
+                    <p class="location-line"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/><circle cx="12" cy="10" r="2"/></svg>Lomas del Guijarro, Tegucigalpa, Francisco Morazán</p>
+                    <div class="fake-map"><span class="map-pin"></span></div>
+                </article>
+            </div>
+        </section>
+
+        <section id="publicar" class="screen no-nav">
+            <header class="topbar">
+                <button class="icon-button" onclick="showScreen('inicio')" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
+                <h1 class="topbar-title">Vender propiedad</h1>
+                <span class="topbar-side single"></span>
+            </header>
+
+            <div class="stack">
+                <article class="sell-hero">
+                    <h2>Vende con Fortaleza, vende mejor.</h2>
+                    <p>Te acompañamos en cada paso para lograr la mejor venta posible, con estrategia, alcance y respaldo.</p>
+                    <div class="hero-benefits">
+                        <div class="hero-benefit"><span class="hero-benefit-icon"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg></span>Valoración gratuita</div>
+                        <div class="hero-benefit"><span class="hero-benefit-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg></span>Difusión premium</div>
+                        <div class="hero-benefit"><span class="hero-benefit-icon"><svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></svg></span>Asesoría experta</div>
+                        <div class="hero-benefit"><span class="hero-benefit-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>Compradores calificados</div>
+                    </div>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-head"><span class="step-number">1</span><div><h2>Cuéntanos sobre tu propiedad</h2><p>Completa la información para ofrecerte una valoración precisa.</p></div></div>
+                    <div class="form-grid">
+                        <label class="field"><svg viewBox="0 0 24 24"><path d="M20 21a8 8 0 1 0-16 0"/><circle cx="12" cy="7" r="4"/></svg><input placeholder="Nombre completo"></label>
+                        <label class="field"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg><input placeholder="Teléfono"></label>
+                        <label class="field full"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m22 6-10 7L2 6"/></svg><input placeholder="Correo electrónico"></label>
+                        <label class="field"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg><input placeholder="Tipo de propiedad"></label>
+                        <label class="field"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/><circle cx="12" cy="10" r="2"/></svg><input placeholder="Ubicación"></label>
+                        <label class="field"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10c0-1.4 1.3-2 3-2s3 .6 3 2-1.3 2-3 2-3 .6-3 2 1.3 2 3 2 3-.6 3-2"/></svg><input placeholder="Precio estimado"></label>
+                        <label class="field"><svg viewBox="0 0 24 24"><path d="M3 11h18v8M5 11V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v4"/></svg><input placeholder="Habitaciones"></label>
+                        <label class="field"><svg viewBox="0 0 24 24"><path d="M5 11h14v3a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5v-3z"/><path d="M7 11V5a2 2 0 0 1 2-2"/></svg><input placeholder="Baños"></label>
+                        <label class="field"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg><input placeholder="Área (m²)"></label>
+                        <label class="field textarea full"><svg viewBox="0 0 24 24"><path d="M4 20V4h10l6 6v10z"/><path d="M14 4v6h6"/></svg><textarea placeholder="Descripción de la propiedad"></textarea></label>
+                    </div>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-head"><span class="step-number">2</span><div><h2>Agrega fotos de tu propiedad</h2><p>Las buenas fotos generan más interés.</p></div></div>
+                    <div class="photo-uploader">
+                        <button class="upload-box"><span><svg viewBox="0 0 24 24"><path d="M12 16V7"/><path d="m8.5 10.5 3.5-3.5 3.5 3.5"/><path d="M7 18.5h10a4 4 0 0 0 .8-7.9A6 6 0 0 0 6.2 9.3 4.6 4.6 0 0 0 7 18.5Z"/></svg>Subir fotos<small>Arrastra tus imágenes aquí o selecciónalas desde tu galería. Máx. 10 fotos.</small></span></button>
+                        <div class="photo-strip">
+                            <div class="photo-thumb" style="background-image:url('https://images.unsplash.com/photo-1600210492493-0946911123ea?auto=format&fit=crop&w=180&q=82')"></div>
+                            <div class="photo-thumb" style="background-image:url('https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?auto=format&fit=crop&w=180&q=82')"></div>
+                            <div class="photo-thumb" style="background-image:url('https://images.unsplash.com/photo-1600607688960-e095ff83135c?auto=format&fit=crop&w=180&q=82')"></div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="step-card">
+                    <div class="step-head"><span class="step-number">3</span><div><h2>¿Cómo prefieres que te contactemos?</h2></div></div>
+                    <div class="contact-option"><svg class="gold-icon" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-11.7 7.1L4 20l1.4-4.2A8 8 0 1 1 20 11.5Z"/><path d="M9 9c.5 2 2 3.5 4 4"/></svg><div><strong>Quiero que me contacten por WhatsApp</strong><p>Es la forma más rápida de responderte.</p></div><span class="toggle"></span></div>
+                </article>
+
+                <button class="btn btn-gold submit-button">Enviar solicitud <svg viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+                <p class="security-note"><svg viewBox="0 0 24 24"><path d="M6 10V8a6 6 0 0 1 12 0v2"/><rect x="4" y="10" width="16" height="10" rx="2"/></svg>Tu información está 100% segura y no será compartida.</p>
+            </div>
+        </section>
+
+        <section id="comparar" class="screen">
+            <header class="topbar">
+                <button class="icon-button" onclick="showScreen('inicio')" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
+                <h1 class="topbar-title left">Comparar propiedades</h1>
+                <div class="topbar-side single"><button class="icon-button" aria-label="Filtros"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg></button></div>
+            </header>
+            <p class="compare-subtitle">Analiza y elige la propiedad que mejor se adapta a ti.</p>
+
+            <div class="stack">
+                <div class="compare-cards">
+                    <article class="compare-card"><button class="remove-button" aria-label="Quitar"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div class="compare-image" style="background-image:url('https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=520&q=84')"></div><div class="compare-card-body"><h2>Villa Horizonte</h2><p class="compare-price">US$ 1,250,000</p><p class="location-line"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/></svg>Lomas del Guijarro</p></div></article>
+                    <article class="compare-card"><button class="remove-button" aria-label="Quitar"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button><div class="compare-image" style="background-image:url('https://images.unsplash.com/photo-1600607687644-c7171b42498b?auto=format&fit=crop&w=520&q=84')"></div><div class="compare-card-body"><h2>Colinas del Mar</h2><p class="compare-price">US$ 1,480,000</p><p class="location-line"><svg viewBox="0 0 24 24"><path d="M12 21s7-5.1 7-11a7 7 0 1 0-14 0c0 5.9 7 11 7 11z"/></svg>Valle de Ángeles</p></div></article>
+                </div>
+
+                <div class="compare-actions"><button class="btn btn-soft"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver ficha</button><button class="btn btn-soft"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Ver ficha</button><button class="btn btn-soft gold-icon"><svg viewBox="0 0 24 24"><path d="M7 3v4M17 3v4M4 9h16M5 5h14v16H5z"/></svg>Agendar visita</button><button class="btn btn-soft gold-icon"><svg viewBox="0 0 24 24"><path d="M7 3v4M17 3v4M4 9h16M5 5h14v16H5z"/></svg>Agendar visita</button></div>
+
+                <div class="compare-table">
+                    <div class="table-row"><div class="table-cell table-label">Precio</div><div class="table-cell emphasis">US$ 1.25M</div><div class="table-cell emphasis">US$ 1.48M</div></div>
+                    <div class="table-row"><div class="table-cell table-label">Ubic.</div><div class="table-cell">Lomas del Guijarro</div><div class="table-cell emphasis">Valle de Ángeles</div></div>
+                    <div class="table-row"><div class="table-cell table-label">Hab.</div><div class="table-cell">4 habitaciones</div><div class="table-cell emphasis">5 habitaciones</div></div>
+                    <div class="table-row"><div class="table-cell table-label">Baños</div><div class="table-cell">4.5 baños</div><div class="table-cell emphasis">5.5 baños</div></div>
+                    <div class="table-row"><div class="table-cell table-label">Parq.</div><div class="table-cell">3 parqueos</div><div class="table-cell emphasis">4 parqueos</div></div>
+                    <div class="table-row"><div class="table-cell table-label">Área</div><div class="table-cell">350 m²</div><div class="table-cell emphasis">420 m²</div></div>
+                    <div class="table-row" style="min-height:132px;"><div class="table-cell table-label">Amen.</div><div class="table-cell amenities-list"><span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Piscina infinita</span><span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Terraza panorámica</span><span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Gimnasio privado</span></div><div class="table-cell amenities-list"><span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Piscina infinita</span><span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Sala de cine</span><span><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>Wine room</span></div></div>
+                    <div class="table-row"><div class="table-cell table-label">Tipo</div><div class="table-cell">Casa residencial</div><div class="table-cell emphasis">Villa de lujo</div></div>
+                    <div class="table-row"><div class="table-cell table-label">Plusv.</div><div class="table-cell">Alta<br><small>+7% anual</small></div><div class="table-cell emphasis">Muy alta<br><small style="color:var(--green-dark);font-weight:500;">+9% anual</small></div></div>
+                </div>
+
+                <article class="recommend-card"><span class="recommend-icon"><span class="brand-mark">✦</span></span><div><h3>Recomendación Fortaleza</h3><p>Ambas propiedades son excelentes opciones de inversión.</p></div><button class="btn btn-soft gold-icon"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 10a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2Z"/></svg>Habla con un asesor</button></article>
+            </div>
+        </section>
+
+            </main>
+
+        <div class="mini-player" id="mini-player">
+            <div class="mini-player-cover"></div>
+            <div class="mini-player-title"><strong>Inversión inmobiliaria con propósito</strong><span>Episodio 12 · Lecciones de ciclos inmobiliarios</span></div>
+            <button class="icon-button small" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M10 6v12M14 6v12"/></svg></button>
+            <svg viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
+        </div>
+
+        <div class="content-modal" id="content-modal" role="dialog" aria-modal="true" aria-label="Contenido seleccionado">
+            <article class="content-modal-card">
+                <div class="content-modal-image" id="content-modal-image"></div>
+                <div class="content-modal-body">
+                    <span class="tag" id="content-modal-type">Blog</span>
+                    <h3 id="content-modal-title">Contenido Fortaleza</h3>
+                    <p class="preview-copy" id="content-modal-copy">Una lectura breve con ideas de inversión, diseño y mercado inmobiliario para tomar mejores decisiones.</p>
+                    <div class="blog-full" id="content-modal-full">
+                        <p>El mercado inmobiliario premium está cambiando hacia propiedades que combinan ubicación, diseño y capacidad de generar valor a largo plazo.</p>
+                        <p>Para elegir mejor, conviene observar la calidad del entorno, la flexibilidad de los espacios, la demanda de renta y los detalles que hacen que una vivienda mantenga su atractivo con los años.</p>
+                        <p>Fortaleza acompaña este proceso con asesoría, lectura de mercado y una selección más cuidada para comprar, vender o invertir con intención.</p>
+                    </div>
+                    <div class="content-modal-actions">
+                        <span class="read-time" id="content-modal-meta" style="color:var(--muted);">4 min de lectura</span>
+                        <button class="btn btn-gold" id="content-modal-read" onclick="expandContentModal()">Leer blog</button>
+                        <button class="btn btn-soft" onclick="closeContentModal()">Cerrar</button>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <nav class="bottom-nav" aria-label="Navegación principal">
+            <button class="nav-item active" data-target="inicio" onclick="showScreen('inicio')"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M9 20v-6h6v6"/></svg><span>Inicio</span></button>
+            <button class="nav-item" data-target="catalogo" onclick="showScreen('catalogo')"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span>Explorar</span></button>
+            <button class="nav-item" data-target="favoritos" onclick="showScreen('catalogo')"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg><span>Favoritos</span></button>
+            <button class="nav-item" data-target="agenda" onclick="showScreen('comparar')"><svg viewBox="0 0 24 24"><path d="M7 3v4M17 3v4M4 9h16M5 5h14v16H5z"/></svg><span>Agenda</span></button>
+            <button class="nav-item" data-target="mas" onclick="showScreen('contenido')"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg><span>Más</span></button>
+        </nav>
+        </div>
+    </div>
+
+    <script>
+        const screenEl = document.getElementById("phone-screen");
+        const miniPlayer = document.getElementById("mini-player");
+        const miniPlayerCover = miniPlayer.querySelector(".mini-player-cover");
+        const miniPlayerTitle = miniPlayer.querySelector(".mini-player-title strong");
+        const miniPlayerMeta = miniPlayer.querySelector(".mini-player-title span");
+        const contentModal = document.getElementById("content-modal");
+        const contentModalType = document.getElementById("content-modal-type");
+        const contentModalTitle = document.getElementById("content-modal-title");
+        const contentModalCopy = document.getElementById("content-modal-copy");
+        const contentModalMeta = document.getElementById("content-modal-meta");
+        const contentModalImage = document.getElementById("content-modal-image");
+        const featuredSlides = Array.from(document.querySelectorAll(".featured-slide"));
+        const featuredDots = Array.from(document.querySelectorAll(".featured-dots span"));
+        let featuredIndex = 0;
+        let hasActivePodcast = false;
+        const navMap = {
+            inicio: "inicio",
+            catalogo: "catalogo",
+            detalle: "catalogo",
+            publicar: "inicio",
+            comparar: "agenda",
+            contenido: "mas"
+        };
+
+        function showScreen(id) {
+            document.querySelectorAll(".screen").forEach(screen => {
+                screen.classList.toggle("active", screen.id === id);
+                if (screen.id === id) screen.scrollTop = 0;
+            });
+
+            closeContentModal();
+            screenEl.dataset.screen = id;
+            miniPlayer.style.display = id === "contenido" && hasActivePodcast ? "grid" : "none";
+
+            const activeNav = navMap[id] || id;
+            document.querySelectorAll(".nav-item").forEach(item => {
+                item.classList.toggle("active", item.dataset.target === activeNav);
+            });
+        }
+
+        function openContentItem(type, title, meta, image) {
+            if (type === "podcast") {
+                hasActivePodcast = true;
+                miniPlayer.style.display = "grid";
+                miniPlayerTitle.textContent = title;
+                miniPlayerMeta.textContent = meta;
+                miniPlayerCover.style.backgroundImage = `url('${image}')`;
+                return;
+            }
+
+            contentModalType.textContent = "Blog";
+            contentModalTitle.textContent = title;
+            contentModalMeta.textContent = meta;
+            contentModalImage.style.backgroundImage = `url('${image}')`;
+            contentModalCopy.textContent = "Una lectura breve con ideas de inversión, diseño y mercado inmobiliario para tomar mejores decisiones.";
+            contentModal.classList.remove("full");
+            contentModal.classList.add("active");
+        }
+
+        function expandContentModal() {
+            contentModal.classList.add("full");
+        }
+
+        function closeContentModal() {
+            contentModal.classList.remove("active");
+            contentModal.classList.remove("full");
+        }
+
+        function setFeaturedSlide(index) {
+            if (!featuredSlides.length) return;
+            featuredIndex = (index + featuredSlides.length) % featuredSlides.length;
+            featuredSlides.forEach((slide, slideIndex) => {
+                slide.classList.toggle("active", slideIndex === featuredIndex);
+            });
+            featuredDots.forEach((dot, dotIndex) => {
+                dot.classList.toggle("active", dotIndex === featuredIndex);
+            });
+        }
+
+        window.setInterval(() => {
+            if (screenEl.dataset.screen === "catalogo") {
+                setFeaturedSlide(featuredIndex + 1);
+            }
+        }, 4300);
+
+        contentModal.addEventListener("click", event => {
+            if (event.target === contentModal) closeContentModal();
+        });
+
+        const requestedScreen = new URLSearchParams(window.location.search).get("screen");
+        showScreen(requestedScreen && document.getElementById(requestedScreen) ? requestedScreen : "inicio");
+    </script>
+</body>
+</html>
